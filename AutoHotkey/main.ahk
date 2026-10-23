@@ -96,6 +96,8 @@ ApplyHKL(hkl) {
 #q::!F4
 #^q::#^F4
 
+#o::#Tab
+
 #+a::Run A_ScriptDir "\agent-status.ahk"
 
 #F11::ScriptManager.Show()
