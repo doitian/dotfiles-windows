@@ -12,3 +12,4 @@ if (Get-Command gpgconf -ErrorAction SilentlyContinue) {
 
 $SSHPath = (Get-Command -Name 'ssh.exe').Source
 [Environment]::SetEnvironmentVariable('GIT_SSH', $SSHPath, 'User')
+[Environment]::SetEnvironmentVariable('AUTOSSH_PATH', $SSHPath, 'User')
