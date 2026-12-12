@@ -16,63 +16,6 @@ CapsLock::Ctrl
 <+Space::Send (A_PriorKey = "LShift" ? "+{Space}" : "{Blind}{Shift up}{Space}{Shift down}{LWin}")
 >+Space::Send (A_PriorKey = "RShift" ? "+{Space}" : "{Blind}{Shift up}{Space}{Shift down}{LWin}")
 
-$>!Space::{
-  static panel := "语音输入 ahk_class wetype.flutter.setting"
-  static restoreHKL := 0
-
-  ending := WinExist(panel)
-  KeyWait "Space"
-  KeyWait "RAlt"
-
-  if ending {
-    Send "{RAlt down}{RWin down}{Space}{RWin up}{RAlt up}"
-    if WinWaitClose(panel, , 3) {
-      if restoreHKL
-        ApplyHKL(restoreHKL)
-      restoreHKL := 0
-    }
-    return
-  }
-
-  restoreHKL := 0
-  prev := ForegroundHKL()
-  if !ChineseIMEActive() {
-    ActivateIME("00000804")
-    deadline := A_TickCount + 1000
-    while !ChineseIMEActive() && A_TickCount < deadline
-      Sleep 20
-    if !ChineseIMEActive()
-      return
-    if (prev & 0x3FF) = 0x09
-      restoreHKL := prev
-  }
-  Sleep 100
-  Send "{RAlt down}{RWin down}{Space}{RWin up}{RAlt up}"
-}
-
-ChineseIMEActive() => (ForegroundHKL() & 0xFFFF) = 0x0804
-
-ForegroundHKL() {
-  hwnd := DllCall("GetForegroundWindow", "ptr")
-  tid := DllCall("GetWindowThreadProcessId", "ptr", hwnd, "ptr", 0, "uint")
-  return DllCall("GetKeyboardLayout", "uint", tid, "ptr")
-}
-
-ActivateIME(klid) {
-  if hkl := DllCall("LoadKeyboardLayout", "str", klid, "uint", 0x101, "ptr")
-    ApplyHKL(hkl)
-}
-
-ApplyHKL(hkl) {
-  hwnd := DllCall("GetForegroundWindow", "ptr")
-  tid := DllCall("GetWindowThreadProcessId", "ptr", hwnd, "ptr", 0, "uint")
-  me := DllCall("GetCurrentThreadId", "uint")
-  DllCall("AttachThreadInput", "uint", me, "uint", tid, "int", 1)
-  DllCall("ActivateKeyboardLayout", "ptr", hkl, "uint", 0)
-  DllCall("AttachThreadInput", "uint", me, "uint", tid, "int", 0)
-  PostMessage 0x0050, 0, hkl, , "ahk_id " hwnd
-}
-
 ; Typography
 ^!#[::Send "“"  ; LEFT DOUBLE QUOTATION MARK 201C
 +^!#[::Send "”" ; RIGHT DOUBLE QUOTATION MARK 201D
